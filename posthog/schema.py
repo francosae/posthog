@@ -223,6 +223,11 @@ class AssistantElementPropertyFilter4(BaseModel):
     value: str = Field(..., description="Value must be a date in ISO 8601 format.")
 
 
+class OrderDirection(StrEnum):
+    ASC = "ASC"
+    DESC = "DESC"
+
+
 class AssistantEventMultipleBreakdownFilterType(StrEnum):
     COHORT = "cohort"
     PERSON = "person"
@@ -1263,7 +1268,7 @@ class OrderBy(StrEnum):
     TIMESTAMP = "timestamp"
 
 
-class OrderDirection(StrEnum):
+class OrderDirection1(StrEnum):
     ASC = "asc"
     DESC = "desc"
 
@@ -1473,15 +1478,7 @@ class ErrorTrackingIssueCohort(BaseModel):
     name: str
 
 
-class OrderBy1(StrEnum):
-    LAST_SEEN = "last_seen"
-    FIRST_SEEN = "first_seen"
-    OCCURRENCES = "occurrences"
-    USERS = "users"
-    SESSIONS = "sessions"
-
-
-class OrderDirection1(StrEnum):
+class OrderDirection2(StrEnum):
     ASC = "ASC"
     DESC = "DESC"
 
@@ -1499,6 +1496,14 @@ class ErrorTrackingIssueStatus(StrEnum):
     RESOLVED = "resolved"
     PENDING_RELEASE = "pending_release"
     SUPPRESSED = "suppressed"
+
+
+class ErrorTrackingOrderBy(StrEnum):
+    LAST_SEEN = "last_seen"
+    FIRST_SEEN = "first_seen"
+    OCCURRENCES = "occurrences"
+    USERS = "users"
+    SESSIONS = "sessions"
 
 
 class ErrorTrackingSignalExtra(BaseModel):
@@ -2572,7 +2577,7 @@ class LogValueResult(BaseModel):
     name: str
 
 
-class OrderBy3(StrEnum):
+class OrderBy1(StrEnum):
     LATEST = "latest"
     EARLIEST = "earliest"
 
@@ -3497,9 +3502,6 @@ class PropertyFilterType(StrEnum):
     LOG = "log"
     LOG_ATTRIBUTE = "log_attribute"
     LOG_RESOURCE_ATTRIBUTE = "log_resource_attribute"
-    SPAN = "span"
-    SPAN_ATTRIBUTE = "span_attribute"
-    SPAN_RESOURCE_ATTRIBUTE = "span_resource_attribute"
     WORKFLOW_VARIABLE = "workflow_variable"
     EMPTY = "empty"
 
@@ -3715,15 +3717,6 @@ class RefreshType(StrEnum):
     FORCE_BLOCKING = "force_blocking"
     FORCE_CACHE = "force_cache"
     LAZY_ASYNC = "lazy_async"
-
-
-class RelevantCommit(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    reason: str
-    sha: str
-    url: str
 
 
 class ReplayInactivityPeriod(BaseModel):
@@ -4031,17 +4024,6 @@ class SharingConfigurationSettings(BaseModel):
     whitelabel: bool | None = None
 
 
-class SignalReviewerUserInfo(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    email: str
-    first_name: str
-    id: float
-    last_name: str
-    uuid: str
-
-
 class SignalSourceProduct(StrEnum):
     SESSION_REPLAY = "session_replay"
     LLM_ANALYTICS = "llm_analytics"
@@ -4171,12 +4153,6 @@ class SourceMap(BaseModel):
     reported_conversion: str | None = None
     reported_conversion_value: str | None = None
     source: str | None = None
-
-
-class SpanPropertyFilterType(StrEnum):
-    SPAN = "span"
-    SPAN_ATTRIBUTE = "span_attribute"
-    SPAN_RESOURCE_ATTRIBUTE = "span_resource_attribute"
 
 
 class StepOrderValue(StrEnum):
@@ -4387,9 +4363,6 @@ class TaxonomicFilterGroupType(StrEnum):
     LOGS = "logs"
     LOG_ATTRIBUTES = "log_attributes"
     LOG_RESOURCE_ATTRIBUTES = "log_resource_attributes"
-    SPANS = "spans"
-    SPAN_ATTRIBUTES = "span_attributes"
-    SPAN_RESOURCE_ATTRIBUTES = "span_resource_attributes"
     REPLAY = "replay"
     REPLAY_SAVED_FILTERS = "replay_saved_filters"
     REVENUE_ANALYTICS_PROPERTIES = "revenue_analytics_properties"
@@ -6013,16 +5986,6 @@ class EndpointsUsageOverviewItem(BaseModel):
     value: float | None = None
 
 
-class EnrichedReviewer(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    github_login: str
-    github_name: str | None = None
-    relevant_commits: list[RelevantCommit]
-    user: SignalReviewerUserInfo | None = None
-
-
 class ErrorTrackingExternalReferenceIntegration(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -7564,17 +7527,6 @@ class SourceFieldInputConfig(BaseModel):
     type: SourceFieldInputConfigType
 
 
-class SpanPropertyFilter(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    key: str
-    label: str | None = None
-    operator: PropertyOperator
-    type: SpanPropertyFilterType
-    value: list[str | float | bool] | str | float | bool | None = None
-
-
 class StickinessCriteria(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -8379,6 +8331,34 @@ class AnalyticsQueryResponseBase(BaseModel):
     timings: list[QueryTiming] | None = Field(
         default=None,
         description=("Measured timings for different parts of the query generation process"),
+    )
+
+
+class AssistantErrorTrackingQuery(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    assignee: ErrorTrackingIssueAssignee | None = Field(default=None, description="Filter by assignee.")
+    dateRange: DateRange | None = Field(default=None, description="Date range to filter results.")
+    filterTestAccounts: bool | None = Field(default=None, description="Whether to filter out test accounts.")
+    issueId: str | None = Field(default=None, description="Filter to a specific error tracking issue by ID.")
+    kind: Literal["ErrorTrackingQuery"] = "ErrorTrackingQuery"
+    limit: int | None = None
+    offset: int | None = None
+    orderBy: ErrorTrackingOrderBy | None = Field(default=None, description="Field to sort results by.")
+    orderDirection: OrderDirection | None = Field(default=None, description="Sort direction.")
+    searchQuery: str | None = Field(
+        default=None,
+        description=("Free-text search across exception type, message, and stack frames."),
+    )
+    status: ErrorTrackingIssueStatus | str | None = Field(
+        default=None,
+        description="Filter by issue status.",
+        title="ErrorTrackingQueryStatus",
+    )
+    volumeResolution: int | None = Field(
+        default=None,
+        description=("Controls volume chart granularity. Use 1 for sparklines, 0 for counts only."),
     )
 
 
@@ -11370,7 +11350,6 @@ class ConversionGoalFilter1(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -11419,7 +11398,6 @@ class ConversionGoalFilter1(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -11455,7 +11433,6 @@ class ConversionGoalFilter2(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -11503,7 +11480,6 @@ class ConversionGoalFilter2(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -11541,7 +11517,6 @@ class ConversionGoalFilter3(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -11590,7 +11565,6 @@ class ConversionGoalFilter3(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -11629,7 +11603,6 @@ class DashboardFilter(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -12258,7 +12231,6 @@ class DataWarehouseNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -12307,7 +12279,6 @@ class DataWarehouseNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -12543,7 +12514,6 @@ class EntityNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -12590,7 +12560,6 @@ class EntityNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -12680,13 +12649,12 @@ class ErrorTrackingIssueFilteringToolOutput(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
     ) = None
-    orderBy: OrderBy1 = Field(..., description="Field to sort results by.")
-    orderDirection: OrderDirection1 | None = Field(default=None, description="Sort direction.")
+    orderBy: ErrorTrackingOrderBy = Field(..., description="Field to sort results by.")
+    orderDirection: OrderDirection2 | None = Field(default=None, description="Sort direction.")
     removedFilterIndexes: list[int] | None = None
     searchQuery: str | None = Field(
         default=None,
@@ -12823,7 +12791,6 @@ class EventsNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -12872,7 +12839,6 @@ class EventsNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13000,7 +12966,6 @@ class ExperimentDataWarehouseNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13047,7 +13012,6 @@ class ExperimentDataWarehouseNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13082,7 +13046,6 @@ class ExperimentEventExposureConfig(BaseModel):
         | DataWarehousePersonPropertyFilter
         | ErrorTrackingIssueFilter
         | LogPropertyFilter
-        | SpanPropertyFilter
         | RevenueAnalyticsPropertyFilter
     ]
     response: dict[str, Any] | None = None
@@ -13114,7 +13077,6 @@ class FeatureFlagGroupType(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13180,7 +13142,6 @@ class FunnelExclusionActionsNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13230,7 +13191,6 @@ class FunnelExclusionActionsNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13264,7 +13224,6 @@ class FunnelExclusionEventsNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13315,7 +13274,6 @@ class FunnelExclusionEventsNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13350,7 +13308,6 @@ class FunnelsDataWarehouseNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13399,7 +13356,6 @@ class FunnelsDataWarehouseNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13533,7 +13489,6 @@ class HogQLFilters(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13703,7 +13658,6 @@ class LifecycleDataWarehouseNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -13751,7 +13705,6 @@ class LifecycleDataWarehouseNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -14136,7 +14089,6 @@ class PersonsNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -14167,7 +14119,6 @@ class PersonsNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -14212,7 +14163,6 @@ class PropertyGroupFilterValue(BaseModel):
         | DataWarehousePersonPropertyFilter
         | ErrorTrackingIssueFilter
         | LogPropertyFilter
-        | SpanPropertyFilter
         | RevenueAnalyticsPropertyFilter
     ]
 
@@ -16216,7 +16166,6 @@ class RetentionEntity(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -16599,7 +16548,6 @@ class TileFilters(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -16634,7 +16582,6 @@ class TraceNeighborsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -16672,7 +16619,6 @@ class TraceQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -16680,6 +16626,27 @@ class TraceQuery(BaseModel):
     response: TraceQueryResponse | None = None
     tags: QueryLogTags | None = None
     traceId: str
+    version: float | None = Field(default=None, description="version of the node, used for schema migrations")
+
+
+class TraceSpansQuery(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    after: str | None = Field(default=None, description="Cursor for fetching the next page of results")
+    dateRange: DateRange
+    kind: Literal["TraceSpansQuery"] = "TraceSpansQuery"
+    limit: int | None = None
+    modifiers: HogQLQueryModifiers | None = Field(default=None, description="Modifiers used when performing the query")
+    offset: int | None = None
+    orderBy: OrderBy1 | None = None
+    response: TraceSpansQueryResponse | None = None
+    rootSpans: bool | None = None
+    searchTerm: str | None = None
+    serviceNames: list[str] | None = None
+    statusCodes: list[int] | None = None
+    tags: QueryLogTags | None = None
+    traceId: str | None = None
     version: float | None = Field(default=None, description="version of the node, used for schema migrations")
 
 
@@ -16716,7 +16683,6 @@ class TracesQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -17119,7 +17085,6 @@ class ActionsNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -17167,7 +17132,6 @@ class ActionsNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -17650,7 +17614,7 @@ class DocumentSimilarityQuery(BaseModel):
     modifiers: HogQLQueryModifiers | None = Field(default=None, description="Modifiers used when performing the query")
     offset: int | None = None
     order_by: OrderBy
-    order_direction: OrderDirection
+    order_direction: OrderDirection1
     origin: EmbeddedDocument
     products: list[str]
     renderings: list[str]
@@ -18365,7 +18329,6 @@ class RecordingsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -18407,7 +18370,6 @@ class RecordingsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -18459,7 +18421,6 @@ class RetentionQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -18512,7 +18473,6 @@ class StickinessQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -18538,31 +18498,6 @@ class TeamTaxonomyQuery(BaseModel):
     offset: int | None = Field(default=None, description="Number of rows to skip before returning rows")
     response: TeamTaxonomyQueryResponse | None = None
     tags: QueryLogTags | None = None
-    version: float | None = Field(default=None, description="version of the node, used for schema migrations")
-
-
-class TraceSpansQuery(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    after: str | None = Field(default=None, description="Cursor for fetching the next page of results")
-    dateRange: DateRange
-    filterGroup: PropertyGroupFilter | None = None
-    kind: Literal["TraceSpansQuery"] = "TraceSpansQuery"
-    limit: int | None = None
-    modifiers: HogQLQueryModifiers | None = Field(default=None, description="Modifiers used when performing the query")
-    offset: int | None = None
-    orderBy: OrderBy3 | None = None
-    prefetchSpans: int | None = Field(
-        default=None,
-        description=("Prefetch up to this many spans per trace and include them in results"),
-    )
-    response: TraceSpansQueryResponse | None = None
-    rootSpans: bool | None = None
-    serviceNames: list[str] | None = None
-    statusCodes: list[int] | None = None
-    tags: QueryLogTags | None = None
-    traceId: str | None = None
     version: float | None = Field(default=None, description="version of the node, used for schema migrations")
 
 
@@ -18741,7 +18676,6 @@ class CalendarHeatmapQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -18910,8 +18844,8 @@ class ErrorTrackingQuery(BaseModel):
     limit: int | None = None
     modifiers: HogQLQueryModifiers | None = Field(default=None, description="Modifiers used when performing the query")
     offset: int | None = None
-    orderBy: OrderBy1 = Field(..., description="Field to sort results by.")
-    orderDirection: OrderDirection1 | None = Field(default=None, description="Sort direction.")
+    orderBy: ErrorTrackingOrderBy = Field(..., description="Field to sort results by.")
+    orderDirection: OrderDirection2 | None = Field(default=None, description="Sort direction.")
     personId: str | None = None
     response: ErrorTrackingQueryResponse | None = None
     searchQuery: str | None = Field(
@@ -19086,7 +19020,6 @@ class GroupNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -19139,7 +19072,6 @@ class GroupNode(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -19180,7 +19112,6 @@ class InsightsQueryBaseCalendarHeatmapResponse(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -19224,7 +19155,6 @@ class InsightsQueryBaseFunnelsQueryResponse(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -19268,7 +19198,6 @@ class InsightsQueryBaseLifecycleQueryResponse(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -19312,7 +19241,6 @@ class InsightsQueryBasePathsQueryResponse(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -19356,7 +19284,6 @@ class InsightsQueryBaseRetentionQueryResponse(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -19400,7 +19327,6 @@ class InsightsQueryBaseTrendsQueryResponse(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -19474,7 +19400,6 @@ class LifecycleQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -19540,7 +19465,7 @@ class LogsQuery(BaseModel):
     liveLogsCheckpoint: str | None = None
     modifiers: HogQLQueryModifiers | None = Field(default=None, description="Modifiers used when performing the query")
     offset: int | None = None
-    orderBy: OrderBy3 | None = None
+    orderBy: OrderBy1 | None = None
     resourceFingerprint: str | None = None
     response: LogsQueryResponse | None = None
     searchTerm: str | None = None
@@ -19625,7 +19550,6 @@ class SessionsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -19655,7 +19579,6 @@ class SessionsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -19688,7 +19611,6 @@ class SessionsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -19759,7 +19681,6 @@ class TrendsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -20010,7 +19931,6 @@ class FunnelsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -20505,7 +20425,6 @@ class PathsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | PropertyGroupFilter
@@ -20798,7 +20717,6 @@ class FunnelCorrelationActorsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -20894,7 +20812,6 @@ class SessionBatchEventsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -20931,7 +20848,6 @@ class SessionBatchEventsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -21033,7 +20949,6 @@ class EventsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
@@ -21066,7 +20981,6 @@ class EventsQuery(BaseModel):
             | DataWarehousePersonPropertyFilter
             | ErrorTrackingIssueFilter
             | LogPropertyFilter
-            | SpanPropertyFilter
             | RevenueAnalyticsPropertyFilter
         ]
         | None
