@@ -13,6 +13,17 @@
             ],
             "description": "Optional folder ID used to organize this view in the SQL editor sidebar."
         },
+        "dag_id": {
+            "anyOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "type": "null"
+                }
+            ],
+            "description": "Optional DAG to place this view into"
+        },
         "is_test": {
             "description": "Whether this view is for testing only and will auto-expire.",
             "type": "boolean"
