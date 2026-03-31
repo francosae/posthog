@@ -297,7 +297,10 @@ export const sqlEditorLogic = kea<sqlEditorLogicType>([
 
         initialize: true,
         loadUpstream: (modelId: string) => ({ modelId }),
-        saveAsView: (materializeAfterSave = false, fromDraft?: string) => ({ fromDraft, materializeAfterSave }),
+        saveAsView: (materializeAfterSave = false, fromDraft?: string) => ({
+            fromDraft,
+            materializeAfterSave,
+        }),
         saveAsViewSubmit: (
             name: string,
             materializeAfterSave = false,
@@ -952,6 +955,7 @@ export const sqlEditorLogic = kea<sqlEditorLogicType>([
                     folderId: null,
                     isTest: false,
                     dagId: values.selectedDagId ?? capturedDags[0]?.id ?? null,
+                    dagName: null as string | null,
                 },
                 description: `View names can only contain letters, numbers, '_', or '$'. Spaces are not allowed.`,
                 content: (isLoading) =>
