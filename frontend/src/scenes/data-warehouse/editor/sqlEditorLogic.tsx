@@ -67,7 +67,7 @@ import {
     QueryBasedInsightModel,
 } from '~/types'
 
-import { DagSelector } from 'products/data_modeling/frontend/DagSelector'
+import { DagSelector, openCreateDagDialog } from 'products/data_modeling/frontend/DagSelector'
 import { validateEndpointName } from 'products/endpoints/frontend/common'
 
 import { dataWarehouseViewsLogic } from '../saved_queries/dataWarehouseViewsLogic'
@@ -305,17 +305,16 @@ export const sqlEditorLogic = kea<sqlEditorLogicType>([
             name: string,
             materializeAfterSave = false,
             fromDraft?: string,
-            folderId?: string | null,
             dagId?: string,
+            folderId?: string | null,
             isTest = false
         ) => ({
             name,
             materializeAfterSave,
             fromDraft,
             dagId,
-            isTest,
             folderId,
-            dagId,
+            isTest,
         }),
         saveAsInsight: true,
         saveAsInsightSubmit: (name: string) => ({ name }),
@@ -947,15 +946,13 @@ export const sqlEditorLogic = kea<sqlEditorLogicType>([
                 })
             }
 
-            let isCreatingDag = false
             LemonDialog.openForm({
                 title: 'Save as view',
                 initialValues: {
                     viewName: values.activeTab?.name || '',
                     folderId: null,
                     isTest: false,
-                    dagId: values.selectedDagId ?? capturedDags[0]?.id ?? null,
-                    dagName: null as string | null,
+                    dagId: capturedDags.find((d) => d.id === values.selectedDagId)?.id ?? capturedDags[0]?.id ?? null,
                 },
                 description: `View names can only contain letters, numbers, '_', or '$'. Spaces are not allowed.`,
                 content: (isLoading) =>
@@ -973,33 +970,56 @@ export const sqlEditorLogic = kea<sqlEditorLogicType>([
                                     autoFocus
                                 />
                             </LemonField>
-                            <LemonField name="folderId" label="Folder" className="mt-2">
-                                {({ value, onChange }) => (
-                                    <LemonSelect<string | null>
-                                        value={value}
-                                        onChange={onChange}
-                                        options={[
-                                            ...folderOptions,
-                                            {
-                                                value: '__add_new_folder__',
-                                                label: '+ Add new folder',
-                                                labelInMenu: () => (
-                                                    <button
-                                                        type="button"
-                                                        className="w-full text-left text-primary px-2 py-1.5"
-                                                        onClick={() => createFolderAndSelect(onChange)}
-                                                    >
-                                                        + Add new folder
-                                                    </button>
-                                                ),
-                                            },
-                                        ]}
-                                        disabled={isLoading}
-                                        placeholder="Select a folder"
-                                        fullWidth
-                                    />
-                                )}
-                            </LemonField>
+                            <div className="flex gap-2 mt-2">
+                                <LemonField name="folderId" label="Add to folder" className="flex-1">
+                                    {({ value, onChange }) => (
+                                        <LemonSelect<string | null>
+                                            value={value}
+                                            onChange={onChange}
+                                            options={[
+                                                ...folderOptions,
+                                                {
+                                                    value: '__add_new_folder__',
+                                                    label: '+ Add new folder',
+                                                    labelInMenu: () => (
+                                                        <button
+                                                            type="button"
+                                                            className="w-full text-left text-primary px-2 py-1.5"
+                                                            onClick={() => createFolderAndSelect(onChange)}
+                                                        >
+                                                            + Add new folder
+                                                        </button>
+                                                    ),
+                                                },
+                                            ]}
+                                            disabled={isLoading}
+                                            placeholder="Select a folder"
+                                            fullWidth
+                                        />
+                                    )}
+                                </LemonField>
+                                <LemonField name="dagId" label="Add to DAG" className="flex-1">
+                                    {({ value: dagId, onChange: setDagId }) => (
+                                        <DagSelector
+                                            dags={capturedDags}
+                                            selectedDagId={dagId}
+                                            onSelectDag={setDagId}
+                                            onCreateDag={(onSelect) => {
+                                                openCreateDagDialog({
+                                                    existingNames: new Set(capturedDags.map((d) => d.name)),
+                                                    onSubmit: async (dagData) => {
+                                                        const newDag = await api.dataModelingDags.create(dagData)
+                                                        capturedDags.push(newDag)
+                                                        dataModelingLogic.actions.loadDags()
+                                                        onSelect(newDag.id)
+                                                        lemonToast.success('DAG created')
+                                                    },
+                                                })
+                                            }}
+                                        />
+                                    )}
+                                </LemonField>
+                            </div>
                             {isStaff && (
                                 <LemonField name="isTest" className="mt-2">
                                     {({ value, onChange }) => (
@@ -1017,24 +1037,6 @@ export const sqlEditorLogic = kea<sqlEditorLogicType>([
                                     )}
                                 </LemonField>
                             )}
-                            <LemonField name="dagId" label="DAG" className="mt-2">
-                                {({ value: dagId, onChange: setDagId }) => (
-                                    <LemonField name="dagName">
-                                        {({ value: dagName, onChange: setDagName }) => (
-                                            <DagSelector
-                                                dags={capturedDags}
-                                                selectedDagId={dagId}
-                                                dagName={dagName}
-                                                onSelectDag={setDagId}
-                                                onDagName={(name) => {
-                                                    isCreatingDag = name !== null
-                                                    setDagName(name)
-                                                }}
-                                            />
-                                        )}
-                                    </LemonField>
-                                )}
-                            </LemonField>
                         </>
                     ),
                 errors: {
@@ -1044,44 +1046,19 @@ export const sqlEditorLogic = kea<sqlEditorLogicType>([
                             : !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)
                               ? 'Name must be valid'
                               : undefined,
-                    dagId: (dagId) => {
-                        if (isCreatingDag) {
-                            return undefined
-                        }
-                        if (!dagId) {
-                            return 'Please select a DAG'
-                        }
-                        return undefined
-                    },
-                    dagName: (dagName) => {
-                        if (dagName === null || dagName === undefined) {
-                            return undefined // we are not creating a DAG, we are selecting an existing one
-                        }
-                        if (!dagName.trim()) {
-                            return 'DAG name is required'
-                        }
-                        if (capturedDags.some((d) => d.name === dagName.trim())) {
-                            return 'A DAG with this name already exists'
-                        }
-                        return undefined
-                    },
+                    dagId: (dagId) => (!dagId ? 'Please select a DAG' : undefined),
                 },
-                onSubmit: async ({ viewName, dagId, dagName, folderId, isTest }) => {
-                    let resolvedDagId = dagId ?? undefined
-                    if (dagName && dagName.trim()) {
-                        const newDag = await api.dataModelingDags.create({ name: dagName.trim() })
-                        resolvedDagId = newDag.id
-                    }
+                onSubmit: async ({ viewName, dagId, folderId, isTest }) => {
                     await asyncActions.saveAsViewSubmit(
                         viewName,
                         materializeAfterSave,
                         fromDraft,
-                        resolvedDagId,
+                        dagId,
                         folderId,
                         isTest ?? false
                     )
-                    if (resolvedDagId) {
-                        dataModelingLogic.actions.setSelectedDagId(resolvedDagId)
+                    if (dagId) {
+                        dataModelingLogic.actions.setSelectedDagId(dagId)
                     }
                 },
                 shouldAwaitSubmit: true,

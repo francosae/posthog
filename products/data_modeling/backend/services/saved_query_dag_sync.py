@@ -133,8 +133,7 @@ def sync_saved_query_to_dag(
     extra_properties = extra_properties or {}
     team = saved_query.team
     if dag is None:
-        dag_id = get_dag_id(team.id)
-        dag, _ = DAG.objects.get_or_create(team=team, name=dag_id)
+        dag = DAG.get_or_create_default(team)
     model_query = saved_query.query.get("query") if saved_query.query else None
     if not model_query:
         raise ValueError(f"DataWarehouseSavedQuery has no query: saved_query_id={saved_query.id}")
@@ -183,7 +182,7 @@ def sync_saved_query_to_dag(
                 **extra_properties,
                 "error_type": "cycle",
                 "error_message": error_message,
-                "original_dag_id": dag_id,
+                "original_dag_id": dag.id,
                 "detected_at": timezone.now().isoformat(),
             }
             target.save()
@@ -197,7 +196,7 @@ def sync_saved_query_to_dag(
                     **extra_properties,
                     "error_type": "cycle",
                     "error_message": error_message,
-                    "original_dag_id": dag_id,
+                    "original_dag_id": dag.id,
                     "detected_at": timezone.now().isoformat(),
                 },
             ).save(skip_validation=True)
@@ -243,7 +242,7 @@ def sync_saved_query_to_dag(
                         **extra_properties,
                         "error_type": "cycle",
                         "error_message": str(e),
-                        "original_dag_id": dag_id,
+                        "original_dag_id": dag.id,
                         "detected_at": timezone.now().isoformat(),
                     },
                 ).save(skip_validation=True)

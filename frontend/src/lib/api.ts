@@ -4811,7 +4811,7 @@ const api = {
         async list(): Promise<PaginatedResponse<DataModelingDAG>> {
             return await new ApiRequest().dataModelingDags().get()
         },
-        async create(data: { name: string; description?: string }): Promise<DataModelingDAG> {
+        async create(data: { name: string; description?: string; sync_frequency?: string }): Promise<DataModelingDAG> {
             return await new ApiRequest().dataModelingDags().create({ data })
         },
     },
