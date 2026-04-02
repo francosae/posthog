@@ -75,7 +75,7 @@ export function CollapsibleExceptionHeader({
                     </div>
                     {!truncate && isClamped && (
                         <LemonButton
-                            type="tertiary"
+                            type="secondary"
                             size="xsmall"
                             noPadding
                             onClick={() => setExpanded(!expanded)}
