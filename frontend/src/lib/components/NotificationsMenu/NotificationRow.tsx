@@ -1,5 +1,4 @@
-import { useActions } from 'kea'
-import { router } from 'kea-router'
+import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
 import { IconBug, IconCheckCircle, IconComment, IconNotification, IconPlug, IconWarning } from '@posthog/icons'
@@ -32,18 +31,16 @@ export function NotificationRow({
     notification: InAppNotification
     onNavigate?: () => void
 }): JSX.Element {
-    const { markAsRead, toggleRead } = useActions(sidePanelNotificationsLogic)
+    const { navigateToNotification, toggleRead } = useActions(sidePanelNotificationsLogic)
+    const { projectNameForNotification } = useValues(sidePanelNotificationsLogic)
     const [expanded, setExpanded] = useState(false)
+
+    const otherProjectName = projectNameForNotification(notification)
 
     const handleNavigate = (e: React.MouseEvent): void => {
         e.stopPropagation()
-        if (!notification.read) {
-            markAsRead(notification.id)
-        }
-        if (notification.source_url) {
-            router.actions.push(notification.source_url)
-            onNavigate?.()
-        }
+        navigateToNotification(notification)
+        onNavigate?.()
     }
 
     const handleToggleRead = (e: React.MouseEvent): void => {
@@ -97,7 +94,16 @@ export function NotificationRow({
                         {notification.body}
                     </div>
                 )}
-                <div className="text-[10px] text-muted mt-0.5">{dayjs(notification.created_at).fromNow()}</div>
+                <div className="flex items-center gap-1.5 mt-2">
+                    <span className="text-[10px] text-muted">{dayjs(notification.created_at).fromNow()}</span>
+                    {otherProjectName && (
+                        <Tooltip title={`Notified on project ${otherProjectName}`}>
+                            <span className="text-[10px] text-muted bg-fill-highlight-100 px-1 py-px rounded truncate max-w-[240px]">
+                                {otherProjectName}
+                            </span>
+                        </Tooltip>
+                    )}
+                </div>
             </div>
         </div>
     )
