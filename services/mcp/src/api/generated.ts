@@ -7760,6 +7760,11 @@ export namespace Schemas {
       name: string;
       /** Optional description of the DAG's purpose */
       description?: string;
+      /**
+       * Sync frequency string (e.g. '24hour', '7day')
+       * @nullable
+       */
+      sync_frequency?: string | null;
       readonly node_count: number;
       readonly created_at: string;
       /** @nullable */
@@ -22319,6 +22324,11 @@ export namespace Schemas {
       name?: string;
       /** Optional description of the DAG's purpose */
       description?: string;
+      /**
+       * Sync frequency string (e.g. '24hour', '7day')
+       * @nullable
+       */
+      sync_frequency?: string | null;
       readonly node_count?: number;
       readonly created_at?: string;
       /** @nullable */
